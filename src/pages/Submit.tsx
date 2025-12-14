@@ -43,10 +43,10 @@ const Submit = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!content.trim()) {
+    if (!content.trim() && !image) {
       toast({
-        title: "Content required",
-        description: "Please write something to share.",
+        title: "Content or image required",
+        description: "Please write something or add an image to share.",
         variant: "destructive",
       });
       return;
@@ -74,16 +74,21 @@ const Submit = () => {
         imageUrl = urlData.publicUrl;
       }
 
+      const autoApprove = localStorage.getItem("autoApprove") === "true";
+      
       const { error } = await supabase.from("posts").insert({
-        content: content.trim(),
+        content: content.trim() || " ",
         image_url: imageUrl,
+        status: autoApprove ? "approved" : "pending",
       });
 
       if (error) throw error;
 
       toast({
         title: "Submitted successfully!",
-        description: "Your whisper is pending review and will appear soon.",
+        description: autoApprove 
+          ? "Your whisper is now live!" 
+          : "Your whisper is pending review and will appear soon.",
       });
 
       setContent("");
@@ -174,7 +179,7 @@ const Submit = () => {
                   type="submit"
                   size="lg"
                   className="w-full"
-                  disabled={isSubmitting || !content.trim()}
+                  disabled={isSubmitting || (!content.trim() && !image)}
                 >
                   {isSubmitting ? (
                     <>
@@ -192,9 +197,7 @@ const Submit = () => {
             </CardContent>
           </Card>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground animate-fade-in">
-            Your submission will be reviewed by an admin before appearing in the public feed.
-          </p>
+        
         </div>
       </main>
     </div>

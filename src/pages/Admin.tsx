@@ -3,8 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import AdminPostCard from "@/components/AdminPostCard";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Inbox } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, Inbox, CheckCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface Post {
   id: string;
@@ -16,9 +18,12 @@ interface Post {
 
 const Admin = () => {
   const [pendingPosts, setPendingPosts] = useState<Post[]>([]);
-  const [approvedPosts, setApprovedPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [approvingAll, setApprovingAll] = useState(false);
+  const [autoApprove, setAutoApprove] = useState(() => {
+    return localStorage.getItem("autoApprove") === "true";
+  });
   const { toast } = useToast();
 
   const fetchPosts = async () => {
@@ -29,18 +34,8 @@ const Admin = () => {
       .eq("status", "pending")
       .order("created_at", { ascending: true });
 
-    const { data: approved } = await supabase
-      .from("posts")
-      .select("*")
-      .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(20);
-
     if (!pendingError && pending) {
       setPendingPosts(pending);
-    }
-    if (approved) {
-      setApprovedPosts(approved);
     }
     setLoading(false);
   };
@@ -114,6 +109,42 @@ const Admin = () => {
     setActionLoading(null);
   };
 
+  const handleApproveAll = async () => {
+    if (pendingPosts.length === 0) return;
+
+    setApprovingAll(true);
+    const { error } = await supabase
+      .from("posts")
+      .update({ status: "approved", reviewed_at: new Date().toISOString() })
+      .eq("status", "pending");
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to approve all posts.",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "All Approved",
+        description: `${pendingPosts.length} post(s) approved successfully.`,
+      });
+      fetchPosts();
+    }
+    setApprovingAll(false);
+  };
+
+  const handleAutoApproveToggle = (checked: boolean) => {
+    setAutoApprove(checked);
+    localStorage.setItem("autoApprove", checked.toString());
+    toast({
+      title: checked ? "Auto-Approve Enabled" : "Auto-Approve Disabled",
+      description: checked 
+        ? "All new submissions will be automatically approved." 
+        : "New submissions will require manual approval.",
+    });
+  };
+
   const EmptyState = ({ message }: { message: string }) => (
     <div className="flex flex-col items-center justify-center py-16 text-center animate-fade-in">
       <div className="flex h-14 w-14 items-center justify-center rounded-full bg-secondary">
@@ -135,6 +166,37 @@ const Admin = () => {
           <p className="mt-2 text-muted-foreground">
             Review and moderate anonymous submissions.
           </p>
+          <div className="mt-4 flex items-center justify-center gap-6">
+            <div className="flex items-center gap-2">
+              <Switch 
+                id="auto-approve" 
+                checked={autoApprove}
+                onCheckedChange={handleAutoApproveToggle}
+              />
+              <Label htmlFor="auto-approve" className="cursor-pointer">
+                Auto-Approve New Posts
+              </Label>
+            </div>
+            {pendingPosts.length > 0 && (
+              <Button 
+                onClick={handleApproveAll}
+                disabled={approvingAll}
+                size="lg"
+              >
+                {approvingAll ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Approving All...
+                  </>
+                ) : (
+                  <>
+                    <CheckCheck className="h-4 w-4" />
+                    Approve All ({pendingPosts.length})
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
         </div>
 
         {loading ? (
@@ -142,57 +204,23 @@ const Admin = () => {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : (
-          <div className="mx-auto max-w-2xl">
-            <Tabs defaultValue="pending" className="w-full">
-              <TabsList className="mb-6 w-full">
-                <TabsTrigger value="pending" className="flex-1">
-                  Pending ({pendingPosts.length})
-                </TabsTrigger>
-                <TabsTrigger value="approved" className="flex-1">
-                  Approved ({approvedPosts.length})
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="pending" className="space-y-4">
-                {pendingPosts.length === 0 ? (
-                  <EmptyState message="No pending posts to review." />
-                ) : (
-                  pendingPosts.map((post) => (
-                    <AdminPostCard
-                      key={post.id}
-                      id={post.id}
-                      content={post.content}
-                      imageUrl={post.image_url}
-                      createdAt={post.created_at}
-                      onApprove={handleApprove}
-                      onReject={handleReject}
-                      isLoading={actionLoading === post.id}
-                    />
-                  ))
-                )}
-              </TabsContent>
-
-              <TabsContent value="approved" className="space-y-4">
-                {approvedPosts.length === 0 ? (
-                  <EmptyState message="No approved posts yet." />
-                ) : (
-                  approvedPosts.map((post, index) => (
-                    <div key={post.id} className="animate-fade-in" style={{ animationDelay: `${index * 50}ms` }}>
-                      <div className="rounded-lg border border-border/50 bg-card p-4 shadow-sm">
-                        {post.image_url && (
-                          <img
-                            src={post.image_url}
-                            alt="Post"
-                            className="mb-3 max-h-48 w-full rounded-lg object-cover"
-                          />
-                        )}
-                        <p className="text-foreground whitespace-pre-wrap">{post.content}</p>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </TabsContent>
-            </Tabs>
+          <div className="mx-auto max-w-2xl space-y-4">
+            {pendingPosts.length === 0 ? (
+              <EmptyState message="No pending posts to review." />
+            ) : (
+              pendingPosts.map((post) => (
+                <AdminPostCard
+                  key={post.id}
+                  id={post.id}
+                  content={post.content}
+                  imageUrl={post.image_url}
+                  createdAt={post.created_at}
+                  onApprove={handleApprove}
+                  onReject={handleReject}
+                  isLoading={actionLoading === post.id}
+                />
+              ))
+            )}
           </div>
         )}
       </main>
