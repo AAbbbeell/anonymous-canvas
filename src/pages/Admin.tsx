@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import Header from "@/components/Header";
 import AdminPostCard from "@/components/AdminPostCard";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Inbox, CheckCheck } from "lucide-react";
@@ -156,8 +155,6 @@ const Admin = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-      
       <main className="container mx-auto px-4 py-8">
         <div className="mb-6 sm:mb-8 text-center animate-fade-in">
           <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">

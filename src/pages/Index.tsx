@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import Header from "@/components/Header";
 import PostCard from "@/components/PostCard";
 import { Loader2, MessageCircle, Upload, X, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -152,21 +151,22 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="container mx-auto px-4 py-6 sm:py-8">
-        <div className="mb-6 sm:mb-8 text-center animate-fade-in">
-          <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl md:text-5xl">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
+      <main className="container mx-auto px-4 py-8 sm:py-12">
+        <div className="mb-8 sm:mb-12 text-center animate-fade-in">
+          <h1 className="font-display text-4xl font-bold bg-gradient-to-r from-purple-600 via-blue-600 to-pink-600 bg-clip-text text-transparent sm:text-5xl md:text-6xl mb-3">
             Anonymous Whispers
           </h1>
+          <p className="text-sm sm:text-base text-gray-600 max-w-md mx-auto">
+            Share your thoughts freely, without judgment
+          </p>
         </div>
 
         <div className="mx-auto max-w-2xl space-y-8">
           {/* Share Form */}
-          <Card className="border-border/50 shadow-lg animate-fade-in-up">
-            <CardHeader className="p-4 sm:p-6">
-              <CardTitle className="font-display text-base sm:text-lg">Share Your Whisper</CardTitle>
+          <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm animate-fade-in-up">
+            <CardHeader className="p-4 sm:p-6 bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-pink-500/10">
+              <CardTitle className="font-display text-lg sm:text-xl bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">Share Your Whisper</CardTitle>
             </CardHeader>
             <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -176,7 +176,7 @@ const Index = () => {
                   onChange={(e) => setContent(e.target.value)}
                   rows={4}
                   maxLength={1000}
-                  className="resize-none border-border bg-background"
+                  className="resize-none border-purple-200 bg-white focus:border-purple-400 focus:ring-purple-400"
                 />
                 <p className="text-right text-sm text-muted-foreground">
                   {content.length}/1000
@@ -210,7 +210,7 @@ const Index = () => {
                     />
                     <label
                       htmlFor="image-upload"
-                      className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-4 text-sm sm:text-base text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                      className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-purple-300 bg-purple-50/50 p-4 text-sm sm:text-base text-gray-600 transition-all hover:border-purple-500 hover:bg-purple-100/50 hover:text-purple-700"
                     >
                       <Upload className="h-4 w-4 sm:h-5 sm:w-5" />
                       Add an image (optional)
@@ -221,7 +221,7 @@ const Index = () => {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full"
+                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-md"
                   disabled={isSubmitting || (!content.trim() && !image)}
                 >
                   {isSubmitting ? (
@@ -241,8 +241,8 @@ const Index = () => {
           </Card>
 
           {/* Feed Section */}
-          <div className="space-y-4">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">Recent Whispers</h2>
+          <div className="space-y-6">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">Recent Whispers</h2>
             {loading ? (
               <div className="flex items-center justify-center py-20">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
