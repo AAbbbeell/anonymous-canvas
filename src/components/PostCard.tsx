@@ -23,9 +23,9 @@ const PostCard = ({ content, imageUrl, createdAt, index }: PostCardProps) => {
           />
         </div>
       )}
-      <CardContent className="p-6">
-        <p className="text-foreground leading-relaxed whitespace-pre-wrap">{content}</p>
-        <p className="mt-4 text-sm text-muted-foreground">
+      <CardContent className="p-4 sm:p-6">
+        <p className="text-foreground leading-relaxed whitespace-pre-wrap text-sm sm:text-base">{content}</p>
+        <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-muted-foreground">
           {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
         </p>
       </CardContent>

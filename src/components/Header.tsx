@@ -12,15 +12,15 @@ const Header = () => {
           <span className="font-display text-xl font-bold text-foreground">ABWhisper</span>
         </Link>
 
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-1 sm:gap-2">
           <Button
             variant={location.pathname === "/" ? "secondary" : "ghost"}
             size="sm"
             asChild
           >
-            <Link to="/">
+            <Link to="/" className="flex items-center gap-1.5">
               <Eye className="h-4 w-4" />
-              Feed
+              <span className="hidden sm:inline">Feed</span>
             </Link>
           </Button>
           <Button
@@ -28,9 +28,9 @@ const Header = () => {
             size="sm"
             asChild
           >
-            <Link to="/submit">
+            <Link to="/submit" className="flex items-center gap-1.5">
               <PenLine className="h-4 w-4" />
-              Share
+              <span className="hidden sm:inline">Share</span>
             </Link>
           </Button>
           <Button
@@ -38,9 +38,9 @@ const Header = () => {
             size="sm"
             asChild
           >
-            <Link to="/admin">
+            <Link to="/admin" className="flex items-center gap-1.5">
               <Shield className="h-4 w-4" />
-              Admin
+              <span className="hidden sm:inline">Admin</span>
             </Link>
           </Button>
         </nav>

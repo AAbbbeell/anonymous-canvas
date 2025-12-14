@@ -159,21 +159,21 @@ const Admin = () => {
       <Header />
       
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-8 text-center animate-fade-in">
-          <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">
+        <div className="mb-6 sm:mb-8 text-center animate-fade-in">
+          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
             Admin Review
           </h1>
-          <p className="mt-2 text-muted-foreground">
+          <p className="mt-2 text-sm sm:text-base text-muted-foreground">
             Review and moderate anonymous submissions.
           </p>
-          <div className="mt-4 flex items-center justify-center gap-6">
+          <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
             <div className="flex items-center gap-2">
               <Switch 
                 id="auto-approve" 
                 checked={autoApprove}
                 onCheckedChange={handleAutoApproveToggle}
               />
-              <Label htmlFor="auto-approve" className="cursor-pointer">
+              <Label htmlFor="auto-approve" className="cursor-pointer text-sm sm:text-base">
                 Auto-Approve New Posts
               </Label>
             </div>
@@ -182,6 +182,7 @@ const Admin = () => {
                 onClick={handleApproveAll}
                 disabled={approvingAll}
                 size="lg"
+                className="w-full sm:w-auto"
               >
                 {approvingAll ? (
                   <>

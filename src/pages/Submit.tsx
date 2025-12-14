@@ -110,22 +110,22 @@ const Submit = () => {
     <div className="min-h-screen bg-background">
       <Header />
       
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-6 sm:py-8">
         <div className="mx-auto max-w-xl">
-          <div className="mb-8 text-center animate-fade-in">
-            <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">
+          <div className="mb-6 sm:mb-8 text-center animate-fade-in">
+            <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
               Share Your Whisper
             </h1>
-            <p className="mt-2 text-muted-foreground">
+            <p className="mt-2 text-sm sm:text-base text-muted-foreground">
               Completely anonymous. No account needed.
             </p>
           </div>
 
           <Card className="border-border/50 shadow-lg animate-fade-in-up">
-            <CardHeader>
-              <CardTitle className="font-display text-lg">What's on your mind?</CardTitle>
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="font-display text-base sm:text-lg">What's on your mind?</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <Textarea
                   placeholder="Write your anonymous message here..."

@@ -57,8 +57,8 @@ const Index = () => {
       <Header />
       
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-8 text-center animate-fade-in">
-          <h1 className="font-display text-4xl font-bold text-foreground md:text-5xl">
+        <div className="mb-6 sm:mb-8 text-center animate-fade-in">
+          <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl md:text-5xl">
             Anonymous Whispers
           </h1>
         </div>
