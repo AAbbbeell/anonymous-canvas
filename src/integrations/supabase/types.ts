@@ -41,6 +41,39 @@ export type Database = {
         }
         Relationships: []
       }
+      students: {
+        Row: {
+          id: string
+          full_name: string
+          email: string
+          phone: string
+          program: string
+          year_of_study: string
+          student_id: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          full_name: string
+          email: string
+          phone: string
+          program: string
+          year_of_study: string
+          student_id: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          full_name?: string
+          email?: string
+          phone?: string
+          program?: string
+          year_of_study?: string
+          student_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

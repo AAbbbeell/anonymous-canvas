@@ -6,6 +6,7 @@ import { Loader2, Inbox, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface Post {
   id: string;
@@ -47,7 +48,41 @@ const Admin = () => {
       .on(
         "postgres_changes",
         {
-          event: "*",
+          event: "INSERT",
+          schema: "public",
+          table: "posts",
+        },
+        async (payload) => {
+          // Auto-approve new posts if enabled
+          if (autoApprove && payload.new.status === "pending") {
+            await supabase
+              .from("posts")
+              .update({ status: "approved", reviewed_at: new Date().toISOString() })
+              .eq("id", payload.new.id);
+            
+            toast({
+              title: "Auto-Approved",
+              description: "New post was automatically approved.",
+            });
+          }
+          fetchPosts();
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "posts",
+        },
+        () => {
+          fetchPosts();
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
           schema: "public",
           table: "posts",
         },
@@ -60,7 +95,7 @@ const Admin = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [autoApprove]);
 
   const handleApprove = async (id: string) => {
     setActionLoading(id);
@@ -133,15 +168,32 @@ const Admin = () => {
     setApprovingAll(false);
   };
 
-  const handleAutoApproveToggle = (checked: boolean) => {
+  const handleAutoApproveToggle = async (checked: boolean) => {
     setAutoApprove(checked);
     localStorage.setItem("autoApprove", checked.toString());
-    toast({
-      title: checked ? "Auto-Approve Enabled" : "Auto-Approve Disabled",
-      description: checked 
-        ? "All new submissions will be automatically approved." 
-        : "New submissions will require manual approval.",
-    });
+    
+    // If enabling auto-approve, approve all existing pending posts
+    if (checked && pendingPosts.length > 0) {
+      const { error } = await supabase
+        .from("posts")
+        .update({ status: "approved", reviewed_at: new Date().toISOString() })
+        .eq("status", "pending");
+
+      if (!error) {
+        toast({
+          title: "Auto-Approve Enabled",
+          description: `All ${pendingPosts.length} pending post(s) have been automatically approved.`,
+        });
+        fetchPosts();
+      }
+    } else {
+      toast({
+        title: checked ? "Auto-Approve Enabled" : "Auto-Approve Disabled",
+        description: checked 
+          ? "All new submissions will be automatically approved." 
+          : "New submissions will require manual approval.",
+      });
+    }
   };
 
   const EmptyState = ({ message }: { message: string }) => (
@@ -155,7 +207,10 @@ const Admin = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 pt-4 flex justify-end">
+        <ThemeToggle />
+      </div>
+      <main className="container mx-auto px-4 py-4">
         <div className="mb-6 sm:mb-8 text-center animate-fade-in">
           <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
             Admin Review
